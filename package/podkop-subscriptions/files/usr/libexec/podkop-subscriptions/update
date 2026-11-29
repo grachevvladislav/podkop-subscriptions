@@ -421,11 +421,12 @@ show_status() { [ -r "$STATE/status" ] && cat "$STATE/status" || echo 'never|0|n
 
 # Podkop rewrites its own configuration whenever it starts (boot, manual
 # restart, LuCI save) and renames the outbounds to main-N-out, so the applied
-# revision stops matching. Returns 0 when the readable tags were replaced.
+# revision stops matching. Returns 0 when the readable tags were replaced, and
+# also when nothing has been applied yet: a fresh install must not wait for the
+# first scheduled fetch.
 podkop_drift() {
-	[ -r "$STATE/applied-revision" ] || return 1
 	pidof sing-box >/dev/null 2>&1 || return 1
-	[ "$(podkop_revision 2>/dev/null || true)" != "$(cat "$STATE/applied-revision")" ]
+	[ "$(podkop_revision 2>/dev/null || true)" != "$(cat "$STATE/applied-revision" 2>/dev/null || true)" ]
 }
 
 # Re-apply the cached subscriptions after such a rebuild so the node names come
